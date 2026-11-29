@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "historyId": "5b0ebd6b-bfcd-4108-ba9e-391c570c0c1f",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb",
+      "content": "/root/.cache/hyperframes/history/5b0ebd6b-bfcd-4108-ba9e-391c570c0c1f/blobs/72/729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb"
+    },
+    "CLAUDE.md": {
+      "hash": "729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb",
+      "content": "/root/.cache/hyperframes/history/5b0ebd6b-bfcd-4108-ba9e-391c570c0c1f/blobs/72/729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "/root/.cache/hyperframes/history/5b0ebd6b-bfcd-4108-ba9e-391c570c0c1f/blobs/53/53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "8ff9cadc85d9f5a416699b8f16accd3e5d91341ff02176bc3b89d2599ebf4f64",
+      "content": "/root/.cache/hyperframes/history/5b0ebd6b-bfcd-4108-ba9e-391c570c0c1f/blobs/8f/8ff9cadc85d9f5a416699b8f16accd3e5d91341ff02176bc3b89d2599ebf4f64"
+    },
+    "meta.json": {
+      "hash": "5f930a7ca5d9150af0877a0baee33e487d645fef967256d1fcf0acf234d9a70e",
+      "content": "/root/.cache/hyperframes/history/5b0ebd6b-bfcd-4108-ba9e-391c570c0c1f/blobs/5f/5f930a7ca5d9150af0877a0baee33e487d645fef967256d1fcf0acf234d9a70e"
+    },
+    "package.json": {
+      "hash": "5ac9006f301e582981914b9ec1d581ed3fbfde0b33dcc841282bd9e6577ebf8e",
+      "content": "/root/.cache/hyperframes/history/5b0ebd6b-bfcd-4108-ba9e-391c570c0c1f/blobs/5a/5ac9006f301e582981914b9ec1d581ed3fbfde0b33dcc841282bd9e6577ebf8e"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "4daa9832-edb5-4efd-8a89-8cbaac661537",
+      "completedAt": 1795995391548,
+      "output": "/home/user/Cheat-Code/editor IA/exportado/prueba_hyperframes.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}
