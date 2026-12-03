@@ -99,18 +99,26 @@ def build(ev):
             from scipy.signal import resample_poly
             a = resample_poly(a, SR, sr).astype(np.float32)
         a *= 0.1 / (np.sqrt(np.mean(a ** 2)) + 1e-9)
+        # gentle leveler: soft words come up, loud ones settle (window 0.3 s, ratio ~2:1, max +6 dB)
+        w = int(0.3 * SR); r = np.sqrt(np.convolve(a ** 2, np.ones(w) / w, "same")) + 1e-6
+        g = np.clip((0.1 / r) ** 0.5, 0.7, 2.0); g[r < 0.012] = 1.0
+        a = a * np.convolve(g, np.ones(w // 3) / (w // 3), "same").astype(np.float32)
         vo.add(t, a, 0.0, 0.707)
-        i0 = int(t * SR); env[i0:i0 + len(a)] = 0.6 if i.startswith("E") else 1   # lighter ducking on the closing lines
+        i0 = int(t * SR); env[i0:i0 + len(a)] = 0.85 if i.startswith("E") else 1   # slightly lighter ducking on the closing lines
     # ducking envelope (attack 0.25 s, release 0.6 s)
     k = int(0.02 * SR); e = np.convolve(env, np.ones(k) / k, "same")
     sm = np.zeros_like(e); a_, r_ = 1 - math.exp(-1 / (0.25 * SR)), 1 - math.exp(-1 / (0.6 * SR)); acc = 0.0
     step = 64
     for j in range(0, N, step):
         x = e[j]; acc += (a_ if x > acc else r_) * step * (x - acc); sm[j:j + step] = acc
-    duck = 1 - 0.5 * sm
+    duck = 1 - 0.72 * sm   # music sits ~11 dB lower under the voice
     mL, mR = reverb(mus.L, mus.R, 3.0, 0.35); sL, sR = reverb(sfx.L, sfx.R, 1.8, 0.2); vL, vR = reverb(vo.L, vo.R, 1.2, 0.08)
-    L = mL * duck * 0.55 + sL * 0.6 * (1 - 0.3 * sm) + vL
-    Rr = mR * duck * 0.55 + sR * 0.6 * (1 - 0.3 * sm) + vR
+    sduck = 1 - 0.75 * sm   # effects step back while she speaks
+    VG = 1.6
+    L = mL * duck * 0.5 + sL * 0.5 * sduck + vL * VG
+    Rr = mR * duck * 0.5 + sR * 0.5 * sduck + vR * VG
+    on = sm > 0.9; bed = np.sqrt(np.mean(((mL * duck * 0.5 + sL * 0.5 * sduck)[on]) ** 2)); vv = np.sqrt(np.mean((vL[on] * VG) ** 2))
+    print("voice over bed during narration: %.1f dB" % (20 * np.log10(vv / bed)))
     fade = np.ones(N, np.float32); i1 = int((f1 - 0.2) * SR); fade[i1:] = np.linspace(1, 0, N - i1) ** 2
     L *= fade; Rr *= fade
     pk = max(np.abs(L).max(), np.abs(Rr).max()); L, Rr = np.tanh(L / pk * 1.1) * 0.9, np.tanh(Rr / pk * 1.1) * 0.9
