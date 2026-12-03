@@ -9,7 +9,7 @@ import os, sys, json, math, subprocess, functools
 import numpy as np, soundfile as sf
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 sys.path.insert(0, os.path.dirname(__file__))
-from script import SCENES, LETTER, PAGES, FINAL
+from script import SCENES, LETTER, PAGES, FINAL, OUTRO
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H, FPS = 1920, 1080, 25
 CROP = "crop=950:534:38:42,scale=1920:1080:flags=lanczos,unsharp=5:5:0.55:5:5:0.0"
@@ -19,6 +19,14 @@ def clipdur(f):
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{ROOT}/assets/clips/{f}"]))
 
 # ------------------------------------------------------------------ timeline
+# clip 16-18 time remap (output s -> source s): hug 0-1.7, farewell 2.0-6.8, emerald star 6.8-10.0
+REMAP = [(0.0, 0.0), (3.4, 1.7), (4.0, 2.0), (11.0, 6.8), (16.6, 10.0)]
+OUTRO_AT = {"E1": 0.75, "E2": 4.85, "E3": 11.5}   # hug / farewell / star formation
+def remap(t):
+    for (a0, b0), (a1, b1) in zip(REMAP, REMAP[1:]):
+        if t <= a1: return b0 + (b1 - b0) * (t - a0) / (a1 - a0)
+    return REMAP[-1][1]
+SLOW = f"{ROOT}/assets/cache/16-18_100fps.mp4"   # ffmpeg minterpolate (mci) of 16-18.mp4 at 100 fps
 XF = 0.4          # short dissolve between clips
 def timeline():
     ev = {"clips": [], "vo": [], "subs": [], "pages": [], "parchment": None, "final": None}
@@ -36,12 +44,17 @@ def timeline():
                 ev["pages"].append((page_start, lt + 0.35, pg)); lt += 0.55
             ev["parchment"] = (p0, lt + 0.6); t = lt + 0.6 - 1.0
         start = t if not ev["clips"] else t - XF
+        if sid == "16-18":
+            d = REMAP[-1][0]
+            for (i, _en, _es, moment) in OUTRO:
+                v0 = start + OUTRO_AT[i]
+                ev["vo"].append((v0, i)); ev["subs"].append((v0, v0 + DUR[i], _es, False))
         ev["clips"].append((start, d, f, sid))
         if en:
             v0 = start + (0.35 if DUR[sid] > 7 else 0.7)
             ev["vo"].append((v0, sid)); ev["subs"].append((v0, v0 + DUR[sid], es, False))
         t = start + d
-    ev["final"] = (t - 1.0, t - 1.0 + 6.5)
+    ev["final"] = (t - 0.6, t - 0.6 + 9.0)
     ev["total"] = ev["final"][1]
     return ev
 
@@ -160,12 +173,21 @@ def parchment():
     im = Image.open(f"{ROOT}/assets/images/parchment.jpg").convert("RGB").resize((W, H), Image.LANCZOS)
     return np.asarray(im, np.float32) / 255.0
 
+FINAL_VF = "crop=626:352:400:42,scale=1920:1080:flags=lanczos,gblur=sigma=1.2"
+FINAL_RATE = 1.6 / 9.0          # source 8.3 s -> 9.9 s over the 9 s card (interpolated frames)
+@functools.lru_cache(None)
+def final_shade():
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    v = 1 - 0.45 * np.exp(-(((x - 960) / 900) ** 2 + ((y - 640) / 260) ** 2))   # darker band behind the text
+    v *= 1 - 0.35 * (((x - 960) / 1100) ** 2 + ((y - 540) / 700) ** 2)          # vignette
+    return np.clip(v, 0, 1)[..., None] * 0.92
+
 @functools.lru_cache(None)
 def final_card():
     fbg = f"{ROOT}/assets/images/final_bg.jpg"
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
-    f1 = font("GreatVibes.ttf", 150); f2 = font("CormorantGaramond-Italic.ttf", 60); f3 = font("CormorantGaramond.ttf", 44, "SemiBold")
-    rows = [(FINAL[0], f1, 380), (FINAL[1], f2, 560), (FINAL[2].upper(), f3, 690)]
+    f1 = font("GreatVibes.ttf", 150); f2 = font("CormorantGaramond-Italic.ttf", 60); f3 = font("Cinzel.ttf", 40)
+    rows = [(FINAL[0], f1, 430), (FINAL[1], f2, 615), (FINAL[2], f3, 735)]
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ds = ImageDraw.Draw(sh)
     for txt, ff, y in rows:
         x = (W - ff.getlength(txt)) / 2
@@ -184,9 +206,9 @@ def window(t, a, b, fi=0.35, fo=0.35): return smooth((t - a) / fi) * smooth((b -
 # ------------------------------------------------------------------ video
 class ClipReader:
     """Sequential decoder (watermark crop + upscale in ffmpeg)."""
-    def __init__(self, f, t0=0.0):
-        self.f = f; self.idx = int(round(t0 * FPS)); self.last = None
-        self.p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", f"{t0:.3f}", "-i", f"{ROOT}/assets/clips/{f}", "-vf", CROP,
+    def __init__(self, f, t0=0.0, fps=FPS, path=None, vf=CROP):
+        self.f = f; self.idx = int(round(t0 * fps)); self.last = None
+        self.p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", f"{t0:.3f}", "-i", path or f"{ROOT}/assets/clips/{f}", "-vf", vf,
                                    "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     def get(self, i):
         while self.idx <= i:
@@ -211,8 +233,12 @@ def render(a, b, out, ev):
         for (s, d, f, sid) in ev["clips"]:
             if s - 0.001 <= t < s + d:
                 w = smooth((t - s) / XF) if s > 0 else 1.0
-                if f not in readers: readers[f] = ClipReader(f, max(0.0, t - s))
-                fr = readers[f].get(int((t - s) * FPS))
+                if sid == "16-18":
+                    if f not in readers: readers[f] = ClipReader(f, remap(max(0.0, t - s)), 100, SLOW)
+                    fr = readers[f].get(int(remap(t - s) * 100))
+                else:
+                    if f not in readers: readers[f] = ClipReader(f, max(0.0, t - s))
+                    fr = readers[f].get(int((t - s) * FPS))
                 if fr is not None:
                     fr = fr.astype(np.float32) / 255.0
                     F = F * (1 - w) + fr * w if wsum else fr; wsum = 1
@@ -230,15 +256,17 @@ def render(a, b, out, ev):
             for (g0, g1, ids) in ev["pages"]:
                 a_ = window(t, g0, g1, 0.5, 0.45)
                 if a_ > 0: over(P, page_rgba("|".join(ids)), a_)
-            w = smooth((p1 - t) / 1.0) if wsum else 1.0
+            w = smooth((p1 - 0.6 - t) / 0.7) if wsum else 1.0
             F = F * (1 - w) + P * w
         f0, f1 = ev["final"]
         if t >= f0:
             w = smooth((t - f0) / 1.0)
-            if os.path.exists(f"{ROOT}/assets/images/final_bg.jpg"):
-                B = np.asarray(Image.open(f"{ROOT}/assets/images/final_bg.jpg").convert("RGB").resize((W, H)), np.float32) / 255.0
-            F = F * (1 - w) + B * w * 0.85; over(F, final_card(), window(t, f0 + 0.8, f1 + 5, 0.9, 1))
-            F *= 1 - smooth((t - (f1 - 1.2)) / 1.2)
+            if "final" not in readers:
+                readers["final"] = ClipReader("final", 8.3 + (t - f0) * FINAL_RATE, 100, SLOW, FINAL_VF)
+            B = readers["final"].get(int((8.3 + (t - f0) * FINAL_RATE) * 100)).astype(np.float32) / 255.0
+            B = B * final_shade()
+            F = F * (1 - w) + B * w; over(F, final_card(), window(t, f0 + 1.9, f1 + 5, 1.2, 1))
+            F *= 1 - smooth((t - (f1 - 1.6)) / 1.6)
         for c0, c1, txt in subs:
             if c0 - 0.15 <= t < c1 + 0.15:
                 al = window(t, c0 - 0.15, c1 + 0.15, 0.15, 0.15); r = sub_rgba(txt); over(F, r, al, H - 70 - r.shape[0] + 14)
@@ -253,6 +281,9 @@ if __name__ == "__main__":
     elif cmd == "sample":
         s14 = [c for c in ev["clips"] if c[3] == "14"][0][0]
         render(s14 + 0.45, s14 + 21.45, f"{ROOT}/render/sample_20s.mp4", ev)
+    elif cmd == "ending":
+        c = [c for c in ev["clips"] if c[3] == "16-18"][0][0]
+        render(c - 2.0, ev["total"], f"{ROOT}/render/sample_ending.mp4", ev)
     elif cmd == "video":
         render(float(sys.argv[2]), float(sys.argv[3]), sys.argv[4], ev)
     elif cmd == "full":

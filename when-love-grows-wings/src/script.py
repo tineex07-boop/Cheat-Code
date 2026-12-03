@@ -57,7 +57,17 @@ LETTER = [
 # Parchment pages: groups of letter lines shown together (one or two sentences, ~20-35 words)
 PAGES = [["L01", "L02"], ["L03"], ["L04"], ["L05"], ["L06"], ["L07"], ["L08", "L09", "L10"]]
 
-FINAL = ["Happy Birthday, Becky", "From Paraguay to Thailand, with all our love.", "Becky’s Angels Paraguay"]
+# Closing reflection over clip 16-18: (id, english, spanish, clip moment)
+OUTRO = [
+    ("E1", "In fairy tales, magic always finds its way to the princess.",
+     "En los cuentos de hadas, la magia siempre encuentra el camino hacia la princesa.", "hug"),
+    ("E2", "And in our story, whenever distance keeps us from being by your side, our little fairies will awaken again.",
+     "Y en nuestra historia, cada vez que la distancia nos impida estar a tu lado, nuestras haditas volverán a despertar.", "farewell"),
+    ("E3", "Because even thousands of miles away, love will always find its way to you.",
+     "Porque, incluso a miles de kilómetros, el amor siempre encontrará el camino hacia ti.", "star"),
+]
+
+FINAL = ["Happy Birthday, Becky", "From Paraguay to Thailand, with all our love.", "Becky’s Angels Paraguay."]
 
 # pronunciation helpers (screen text unchanged)
 SPOKEN = {"L01": "Dear Becky.", "L10": "Your Angels, from Paraguay."}

@@ -17,6 +17,7 @@ def build(ev):
             s.R[i:i + len(sig)] += sig * math.sin((pan + 1) * math.pi / 4) * 1.41
     mus, sfx, vo = Tr(), Tr(), Tr()
     C = {c[3]: c for c in ev["clips"]}; st = lambda k: C[k][0]
+    VO = {i: t for t, i in ev["vo"]}; e3 = VO["E3"]; peak = e3 + 2.6
     p0, p1 = ev["parchment"]; f0, f1 = ev["final"]
 
     # ---------------- score
@@ -30,12 +31,14 @@ def build(ev):
         if t < st("13"): return (0.6 + 0.4 * min(1, (t - st("06")) / (st("12") - st("06"))), 0.75, 0.7, 0.5)
         if t < p0: return (0.35, 0.6, 0.35, 0.0)
         if t < p1 - 1: return (0.4, 0.75, 0.25, 0.0)
-        if t < f0: return (0.6 + 0.6 * min(1, (t - (p1 - 1)) / 8), 0.85, 0.8, 0.6)
-        return (0.9, 0.8, 0.6, 0.0)
+        if t < f0 + 0.6:   # progressive growth through the closing reflection, peak on the last line
+            r = min(1, max(0, (t - (p1 - 1)) / (peak - (p1 - 1)))) ** 1.4
+            return (0.45 + 0.85 * r, 0.65 + 0.25 * r, 0.35 + 0.55 * r, 0.7 * r)
+        return (0.55, 0.6, 0.45, 0.0)
     nb = int(TOTAL / BAR) + 1
     for b in range(nb):
         t = b * BAR; ch = CH[PROG[b % len(PROG)]]; s_, p_, k_, d_ = level(t)
-        if t > f1 - 2: break
+        if t > f0 + 0.4: break   # breathe: progression stops, resolution chord rings under the card
         for v, m in enumerate(ch[1:]):           # strings / pad
             mus.add(t, pad(m, BAR + 0.3, 0.55 * s_, att=1.2, rel=1.8), pan=-0.4 + 0.25 * v)
         mus.add(t, pad(ch[0] - 12, BAR, 0.35 * s_, att=0.8, rel=1.2, bright=4))
@@ -57,9 +60,14 @@ def build(ev):
             x += d * B
     snap = lambda t: math.ceil(t / BAR) * BAR
     motif(snap(st("02")), "celesta"); motif(snap(st("06")), "strings", 0.8)
-    motif(snap(st("11")), "strings", 1.0); motif(snap(p0 + 14), "piano", 0.8); motif(snap(p1 - 1), "strings", 1.1, 12 - 12)
-    mus.add(f0 + 0.5, bell(74, 0.4)); mus.add(f0 + 0.5, pad(50, 5.5, 0.8, att=0.6, rel=3)); mus.add(f0 + 0.5, pad(62, 5.5, 0.6, att=0.6, rel=3))
-    for m in (62, 66, 69, 74): mus.add(f0 + 0.5, piano(m, 5.0, 0.3))
+    motif(snap(st("11")), "strings", 1.0); motif(snap(p0 + 14), "piano", 0.8); motif(snap(p1 - 1), "strings", 0.8)
+    m0 = math.floor(e3 / BAR) * BAR; motif(m0, "strings", 1.35, 12); motif(m0, "piano", 0.9)   # emotional peak on the last line
+    mus.add(peak - 3.0, swell(3.0, 0.5, 1500, 7000)); mus.add(peak, timpani(0.5, 38)); mus.add(peak, bell(86, 0.35))
+    # let the music breathe, then resolve under the birthday card
+    rs = f0 + 1.6
+    mus.add(rs, bell(74, 0.4)); mus.add(rs, pad(50, 6.0, 0.8, att=0.8, rel=3)); mus.add(rs, pad(62, 6.0, 0.6, att=0.8, rel=3)); mus.add(rs, pad(69, 6.0, 0.45, att=1.0, rel=3))
+    for k, m in enumerate((62, 66, 69, 74, 78)): mus.add(rs + 0.18 * k, piano(m, 5.5, 0.3))
+    mus.add(rs + 1.2, shimmer(4, 0.25, 90, 6))
 
     # ---------------- synced sound design (subtle)
     def amb(k, s, d, g): sfx.add(s, ambience(k, d, g))
@@ -80,7 +88,8 @@ def build(ev):
     amb("candle", st("15"), 9, 0.2); sfx.add(st("15") + 0.8, rustle(1.6, 0.55)); sfx.add(st("15") + 4.5, rustle(1.0, 0.35))
     amb("candle", p0, p1 - p0, 0.12)
     for (g0, g1, ids) in ev["pages"]: sfx.add(g0 - 0.2, rustle(0.6, 0.3), 0.2)
-    sfx.add(st("16-18") + 3, flutter(4, 0.3)); sfx.add(st("16-18") + 6.5, bell(86, 0.35)); sfx.add(st("16-18") + 7, shimmer(4, 0.3, 88, 10))
+    c = st("16-18"); sfx.add(c + 0.4, rustle(1.2, 0.3)); sfx.add(c + 5.5, flutter(5, 0.3)); sfx.add(c + 9.5, whoosh(2.5, 0.3))
+    sfx.add(c + 11.0, shimmer(5, 0.3, 88, 10)); sfx.add(c + 13.0, bell(86, 0.3)); amb("night", c, 18, 0.08)
 
     # ---------------- narration
     env = np.zeros(N, np.float32)
@@ -91,7 +100,7 @@ def build(ev):
             a = resample_poly(a, SR, sr).astype(np.float32)
         a *= 0.1 / (np.sqrt(np.mean(a ** 2)) + 1e-9)
         vo.add(t, a, 0.0, 0.707)
-        i0 = int(t * SR); env[i0:i0 + len(a)] = 1
+        i0 = int(t * SR); env[i0:i0 + len(a)] = 0.6 if i.startswith("E") else 1   # lighter ducking on the closing lines
     # ducking envelope (attack 0.25 s, release 0.6 s)
     k = int(0.02 * SR); e = np.convolve(env, np.ones(k) / k, "same")
     sm = np.zeros_like(e); a_, r_ = 1 - math.exp(-1 / (0.25 * SR)), 1 - math.exp(-1 / (0.6 * SR)); acc = 0.0

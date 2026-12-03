@@ -86,7 +86,7 @@
   ],
   [
    160.41300000000004,
-   10.016,
+   16.6,
    "16-18.mp4",
    "16-18"
   ]
@@ -183,6 +183,18 @@
   [
    158.43500000000003,
    "L10"
+  ],
+  [
+   161.16300000000004,
+   "E1"
+  ],
+  [
+   165.26300000000003,
+   "E2"
+  ],
+  [
+   171.91300000000004,
+   "E3"
   ]
  ],
  "subs": [
@@ -323,6 +335,24 @@
    160.21300000000002,
    "Tus Angels de Paraguay.",
    true
+  ],
+  [
+   161.16300000000004,
+   164.96300000000005,
+   "En los cuentos de hadas, la magia siempre encuentra el camino hacia la princesa.",
+   false
+  ],
+  [
+   165.26300000000003,
+   171.70500000000004,
+   "Y en nuestra historia, cada vez que la distancia nos impida estar a tu lado, nuestras haditas volver\u00e1n a despertar.",
+   false
+  ],
+  [
+   171.91300000000004,
+   176.40000000000003,
+   "Porque, incluso a miles de kil\u00f3metros, el amor siempre encontrar\u00e1 el camino hacia ti.",
+   false
   ]
  ],
  "pages": [
@@ -384,8 +414,8 @@
   161.81300000000005
  ],
  "final": [
-  169.42900000000003,
-  175.92900000000003
+  176.41300000000004,
+  185.41300000000004
  ],
- "total": 175.92900000000003
+ "total": 185.41300000000004
 }
