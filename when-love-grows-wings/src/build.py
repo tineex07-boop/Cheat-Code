@@ -41,7 +41,7 @@ def timeline():
                 for i in pg:
                     ev["vo"].append((lt, i)); ev["subs"].append((lt, lt + DUR[i], LTX[i][1], True))
                     lt += DUR[i] + 0.45
-                ev["pages"].append((page_start, lt + 0.35, pg)); lt += 0.55
+                ev["pages"].append((page_start, lt + 0.15, pg)); lt += 0.95   # pages never overlap
             ev["parchment"] = (p0, lt + 0.6); t = lt + 0.6 - 1.0
         start = t if not ev["clips"] else t - XF
         if sid == "16-18":
@@ -227,7 +227,9 @@ def render(a, b, out, ev):
     for s0, s1, es, letter in ev["subs"]:
         ch = split_sub(es, font("Inter-SemiBold.otf", 54), 1560); tot = sum(len(c) for c in ch); c0 = s0
         for c in ch:
-            c1 = c0 + (s1 - s0) * len(c) / tot; subs.append((c0, c1 + (0.25 if c is ch[-1] else 0), c)); c0 = c1
+            c1 = c0 + (s1 - s0) * len(c) / tot; subs.append([c0, c1 + (0.25 if c is ch[-1] else 0), c]); c0 = c1
+    subs.sort()
+    for a_, b_ in zip(subs, subs[1:]): a_[1] = min(a_[1], b_[0] - 0.32)   # never two subtitles at once
     for n in range(int(round(a * FPS)), int(round(b * FPS))):
         t = n / FPS; F = np.zeros((H, W, 3), np.float32); wsum = 0.0
         for (s, d, f, sid) in ev["clips"]:

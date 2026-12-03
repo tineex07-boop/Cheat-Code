@@ -14,6 +14,8 @@ for s0, s1, es, letter in sorted(ev["subs"]):
     ch = build.split_sub(es, f, 1560); tot = sum(len(c) for c in ch); c0 = s0
     for c in ch:
         c1 = c0 + (s1 - s0) * len(c) / tot; rows.append((c0, c1 + (0.25 if c is ch[-1] else 0), "\n".join(build.wrap_balanced(c, f, 1560)))); c0 = c1
+rows = [list(r) for r in rows]
+for a_, b_ in zip(rows, rows[1:]): a_[1] = min(a_[1], b_[0] - 0.32)
 with open(f"{ROOT}/render/When_Love_Grows_Wings_ES.srt", "w", encoding="utf-8") as o:
     for k, (a, b, t) in enumerate(rows, 1): o.write(f"{k}\n{ts(a)} --> {ts(b)}\n{t}\n\n")
 vo = {i: t for t, i in ev["vo"]}
