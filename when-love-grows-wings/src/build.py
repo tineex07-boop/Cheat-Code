@@ -26,8 +26,8 @@ def timeline():
     for sid, f, en, es in SCENES:
         d = clipdur(f)
         if sid == "16-18":   # letter on parchment comes before the final sequence
-            p0 = t - 1.0     # 1 s dissolve from the paper close-up into the parchment
-            lt = p0 + 1.2
+            p0 = t - 0.12    # the sheet Becky holds becomes the letter page
+            lt = p0 + 1.7
             for pg in PAGES:
                 page_start = lt - 0.5
                 for i in pg:
@@ -103,21 +103,46 @@ def sub_rgba(text):
     sh = sh.filter(ImageFilter.GaussianBlur(5))
     return np.asarray(Image.alpha_composite(sh, img), np.float32) / 255.0
 
-# parchment writing area (1920x1080 coordinates of the delivered parchment)
-PX0, PX1, PY0, PY1 = 790, 1370, 205, 860
+# Becky's sheet (rebuilt from clip 15 by make_sheet.py): target position on screen and writing area
+TX0, TY0, TH = 602, 22, 830
+@functools.lru_cache(None)
+def sheet():
+    import cv2
+    a = cv2.imread(f"{ROOT}/assets/images/letter_sheet.png", cv2.IMREAD_UNCHANGED).astype(np.float32) / 255.0
+    return np.dstack([a[..., 2::-1][..., :3], a[..., 3:]])
+SW = None
+def sheet_quad_target():
+    h, w = sheet().shape[:2]; tw = TH * w / h
+    return np.float32([(TX0, TY0), (TX0 + tw, TY0), (TX0 + tw, TY0 + TH), (TX0, TY0 + TH)])
+# paper corners in the last frame of clip 15, mapped through the watermark crop (38,42) and x2.0211 upscale
+_k = 1920 / 950
+CLIP_QUAD = np.float32([((x - 38) * _k, (y - 42) * _k) for x, y in [(281.4, 27), (725.3, 27), (703.3, 537), (304.8, 537)]])
+def _area():
+    q = sheet_quad_target(); h, w = sheet().shape[:2]; s_ = TH / h
+    return q[0][0] + 100 * s_, q[0][0] + 774 * s_, TY0 + 232 * s_, TY0 + 815 * s_
+PX0, PX1, PY0, PY1 = _area()
+@functools.lru_cache(None)
+def letter_bg():
+    import cv2
+    d = clipdur("15.mp4")
+    b = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-sseof", "-0.08", "-i", f"{ROOT}/assets/clips/15.mp4", "-vf", CROP,
+                                 "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
+    sharp = np.frombuffer(b, np.uint8).reshape(H, W, 3).astype(np.float32) / 255.0
+    blur = cv2.GaussianBlur(sharp, (0, 0), 30) * 0.42
+    return sharp, blur
 INK = (24, 72, 52)
 @functools.lru_cache(None)
 def page_rgba(key):
-    ids = key.split("|"); f = font("CormorantGaramond.ttf", 58, "SemiBold"); fh = font("CormorantGaramond-Italic.ttf", 64)
-    try: fh.set_variation_by_name("SemiBold Italic")
-    except Exception: pass
-    blocks = []
-    for i in ids:
-        en = LTX[i][0]
-        ff = fh if i in ("L01", "L08", "L09", "L10") else f
-        blocks.append((ff, wrap_balanced(en, ff, PX1 - PX0), i))
-    lh = 70; gap = 26
-    hgt = sum(len(b[1]) * lh for b in blocks) + gap * (len(blocks) - 1)
+    ids = key.split("|")
+    for size in range(56, 40, -2):
+        f = font("CormorantGaramond.ttf", size, "SemiBold"); fh = font("CormorantGaramond-Italic.ttf", size + 4, "SemiBold Italic")
+        blocks = []
+        for i in ids:
+            ff = fh if i in ("L01", "L08", "L09", "L10") else f
+            blocks.append((ff, wrap_balanced(LTX[i][0], ff, PX1 - PX0), i))
+        lh = int(size * 1.2); gap = int(size * 0.45)
+        hgt = sum(len(b[1]) * lh for b in blocks) + gap * (len(blocks) - 1)
+        if hgt <= PY1 - PY0: break
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
     y = PY0 + max(0, (PY1 - PY0 - hgt) / 2) - 10
     for ff, lines, i in blocks:
@@ -193,11 +218,19 @@ def render(a, b, out, ev):
                     F = F * (1 - w) + fr * w if wsum else fr; wsum = 1
         p0, p1 = ev["parchment"]
         if p0 <= t < p1:
-            w = smooth((t - p0) / 1.0) * smooth((p1 - t) / 1.0) if wsum else 1.0
-            P = parchment().copy()
+            import cv2
+            sharp, blur = letter_bg(); u = smooth((t - p0 - 0.2) / 1.1)
+            v = smooth((t - p0 - 0.15) / 0.55); P = sharp * (1 - v) + blur * v
+            q = CLIP_QUAD * (1 - u) + sheet_quad_target() * u
+            sh = sheet(); h_, w_ = sh.shape[:2]
+            M = cv2.getPerspectiveTransform(np.float32([(0, 0), (w_, 0), (w_, h_), (0, h_)]), q)
+            ws = cv2.warpPerspective(sh, M, (W, H), flags=cv2.INTER_LINEAR)
+            al = ws[..., 3:4] * min(1.0, (t - p0) / 0.16)
+            P = P * (1 - al) + ws[..., :3] * al
             for (g0, g1, ids) in ev["pages"]:
-                al = window(t, g0, g1, 0.5, 0.45)
-                if al > 0: over(P, page_rgba("|".join(ids)), al)
+                a_ = window(t, g0, g1, 0.5, 0.45)
+                if a_ > 0: over(P, page_rgba("|".join(ids)), a_)
+            w = smooth((p1 - t) / 1.0) if wsum else 1.0
             F = F * (1 - w) + P * w
         f0, f1 = ev["final"]
         if t >= f0:
