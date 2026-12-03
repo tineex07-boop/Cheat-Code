@@ -1,0 +1,6 @@
+tts/
+render/segments/
+render/*.wav
+render/video_only.mp4
+render/render.log
+__pycache__/
