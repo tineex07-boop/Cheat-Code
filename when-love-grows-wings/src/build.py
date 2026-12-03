@@ -20,8 +20,8 @@ def clipdur(f):
 
 # ------------------------------------------------------------------ timeline
 # clip 16-18 time remap (output s -> source s): hug 0-1.7, farewell 2.0-6.8, emerald star 6.8-10.0
-REMAP = [(0.0, 0.0), (3.4, 1.7), (4.0, 2.0), (11.0, 6.8), (16.6, 10.0)]
-OUTRO_AT = {"E1": 0.75, "E2": 4.85, "E3": 11.5}   # hug / farewell / star formation
+REMAP = [(0.0, 0.0), (3.4, 1.7), (4.0, 2.0), (12.1, 6.8), (18.4, 10.0)]
+OUTRO_AT = {"E1": 0.75, "E2": 5.35, "E3": 12.6}   # hug / farewell / star formation
 def remap(t):
     for (a0, b0), (a1, b1) in zip(REMAP, REMAP[1:]):
         if t <= a1: return b0 + (b1 - b0) * (t - a0) / (a1 - a0)
@@ -30,7 +30,7 @@ SLOW = f"{ROOT}/assets/cache/16-18_100fps.mp4"   # ffmpeg minterpolate (mci) of 
 XF = 0.4          # short dissolve between clips
 def timeline():
     ev = {"clips": [], "vo": [], "subs": [], "pages": [], "parchment": None, "final": None}
-    t = 0.0
+    t = 0.0; vo_end = -1.0
     for sid, f, en, es in SCENES:
         d = clipdur(f)
         if sid == "16-18":   # letter on parchment comes before the final sequence
@@ -51,7 +51,8 @@ def timeline():
                 ev["vo"].append((v0, i)); ev["subs"].append((v0, v0 + DUR[i], _es, False))
         ev["clips"].append((start, d, f, sid))
         if en:
-            v0 = start + (0.35 if DUR[sid] > 7 else 0.7)
+            v0 = max(start + (0.35 if DUR[sid] > 7 else 0.7), vo_end + 0.45)   # never overlap the previous line
+            vo_end = v0 + DUR[sid]
             ev["vo"].append((v0, sid)); ev["subs"].append((v0, v0 + DUR[sid], es, False))
         t = start + d
     ev["final"] = (t - 0.6, t - 0.6 + 9.0)

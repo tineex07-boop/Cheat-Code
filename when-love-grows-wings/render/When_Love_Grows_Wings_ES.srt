@@ -1,144 +1,155 @@
 1
-00:00:00,350 --> 00:00:03,787
-Muy lejos, en un pequeño rincón
-del mundo llamado Paraguay,
+00:00:00,350 --> 00:00:02,814
+Muy lejos, en un pequeño país llamado Paraguay,
 
 2
-00:00:04,107 --> 00:00:07,980
-algo mágico sucede cada vez que
-se acerca un día muy especial.
+00:00:03,134 --> 00:00:08,181
+hay corazones que laten un poquito más
+rápido cada vez que se acerca tu cumpleaños.
 
 3
-00:00:08,300 --> 00:00:13,940
-Entre las flores, una pequeña hada despierta,
-llevando todos los abrazos que quisiéramos dar.
+00:00:08,501 --> 00:00:15,237
+Entre las flores, una pequeña hada despierta, guardando
+todos los abrazos que teníamos reservados solo para ti.
 
 4
-00:00:15,900 --> 00:00:22,487
-Junto al río, otra despierta, llevando nuestros deseos
-de días tranquilos y una vida hermosa y llena de salud.
+00:00:15,557 --> 00:00:19,530
+Junto al río, otra despierta con
+nuestro deseo más profundo:
 
 5
-00:00:23,500 --> 00:00:28,979
-En lo profundo del bosque, una tercera hada reúne
-todas las sonrisas que esperamos ver en tu rostro.
+00:00:19,850 --> 00:00:23,916
+que tengas salud… y que tu corazón siempre esté en paz.
 
 6
-00:00:31,100 --> 00:00:31,788
-Y entre las estrellas,
+00:00:24,236 --> 00:00:30,302
+En lo profundo del bosque, una tercera hada
+reúne cada sonrisa que soñamos ver en tu rostro.
 
 7
-00:00:32,108 --> 00:00:37,350
-la última hada recoge nuestras esperanzas más brillantes
-para todos los sueños que aún te quedan por cumplir.
+00:00:31,100 --> 00:00:32,056
+Y entre las estrellas,
 
 8
-00:00:38,700 --> 00:00:45,421
-Todas saben por qué han despertado. Hoy,
-alguien muy especial celebra un año más de vida.
+00:00:32,376 --> 00:00:38,073
+la última hada guarda nuestras esperanzas más
+brillantes… para cada sueño que todavía te espera.
 
 9
-00:00:46,300 --> 00:00:50,485
-Y como nosotras no podemos estar allí
-personalmente, ellas tienen una misión muy especial.
+00:00:38,393 --> 00:00:46,283
+Todas saben por qué han despertado. Hoy, alguien a quien
+queremos muchísimo celebra un año más de vida… tú.
 
 10
-00:00:53,900 --> 00:00:59,336
-Cuatro pequeñas luces, llevando incontables
-deseos, se unen para crear algo hermoso.
+00:00:46,603 --> 00:00:53,230
+No podemos estar ahí para abrazarte… así que
+estas haditas te llevarán el amor de todas nosotras.
 
 11
-00:01:03,516 --> 00:01:06,572
-Una carta llena de todo lo que
-nuestros corazones desean decir.
+00:00:53,550 --> 00:00:57,303
+Cuatro pequeñas luces, llevando
+los deseos de muchos corazones,
 
 12
-00:01:11,116 --> 00:01:17,803
-A través de océanos, entre las nubes y bajo el mismo cielo,
-llevan nuestro amor a miles de kilómetros de distancia.
+00:00:57,623 --> 00:01:01,299
+se unen para crear algo que solo el amor puede hacer.
 
 13
-00:01:18,716 --> 00:01:23,375
-Hasta que finalmente llegan al lugar donde siempre
-ha vivido un pedacito de nuestros corazones.
+00:01:03,516 --> 00:01:08,236
+Una carta… que guarda todo lo que nuestros
+corazones siempre quisieron decirte.
 
 14
-00:01:26,316 --> 00:01:30,978
-Y allí está ella, sin imaginar que un pedacito
-de magia está a punto de encontrarla.
+00:01:10,766 --> 00:01:19,534
+A través de océanos, entre las nubes, bajo el mismo cielo…
+llevando nuestro amor, kilómetro tras kilómetro, hasta ti.
 
 15
-00:01:33,916 --> 00:01:38,350
-Un regalo de personas que quizás estén lejos,
-pero cuyos corazones siempre están cerca.
+00:01:19,854 --> 00:01:22,492
+Hasta que, por fin, llegan al lugar al que llamas hogar,
 
 16
-00:01:50,396 --> 00:01:51,374
-Querida Becky:
+00:01:22,812 --> 00:01:26,006
+donde siempre ha vivido un
+pedacito de nuestros corazones.
 
 17
-00:01:51,694 --> 00:01:57,613
+00:01:26,326 --> 00:01:31,712
+Y allí estás tú… sin saber que un pedacito
+de magia está a punto de encontrarte.
+
+18
+00:01:33,916 --> 00:01:39,105
+Un regalo de corazones que quizás estén
+lejos… pero que nunca han estado lejos de ti.
+
+19
+00:01:50,396 --> 00:01:51,623
+Querida Becky:
+
+20
+00:01:51,943 --> 00:01:58,286
 Hoy quisiéramos estar a tu lado, celebrando
 tu vida y dándote el abrazo más cálido.
 
-18
-00:01:58,763 --> 00:02:01,655
+21
+00:01:59,436 --> 00:02:02,623
 Pero cuando la distancia nos
 separa, nuestras haditas despiertan,
 
-19
-00:02:01,975 --> 00:02:05,338
+22
+00:02:02,943 --> 00:02:06,592
 llevando todo aquello que nuestros
 corazones desean entregarte.
 
-20
-00:02:06,488 --> 00:02:13,346
+23
+00:02:07,742 --> 00:02:15,737
 En tu día especial, te deseamos mucha salud, felicidad
 sincera, días tranquilos e innumerables sueños cumplidos.
 
-21
-00:02:14,496 --> 00:02:21,105
+24
+00:02:16,887 --> 00:02:25,256
 Más allá de cada logro y de cada reflector, que siempre
 te sientas amada, valorada y libre de ser tú misma.
 
-22
-00:02:22,255 --> 00:02:26,080
+25
+00:02:26,406 --> 00:02:30,576
 Que la vida te devuelva toda la
 felicidad que has traído a la nuestra.
 
-23
-00:02:27,230 --> 00:02:32,711
+26
+00:02:31,726 --> 00:02:37,313
 Y cada vez que no podamos estar ahí, que nuestras
 haditas te recuerden que, en algún lugar de Paraguay,
 
-24
-00:02:33,031 --> 00:02:35,590
+27
+00:02:37,633 --> 00:02:40,235
 hay corazones que celebran tu existencia.
 
-25
-00:02:36,740 --> 00:02:39,010
+28
+00:02:41,385 --> 00:02:44,590
 Feliz cumpleaños, nuestra querida Becky.
 
-26
-00:02:39,330 --> 00:02:40,515
+29
+00:02:44,910 --> 00:02:46,485
 Con todo nuestro amor,
 
-27
-00:02:40,835 --> 00:02:42,863
+30
+00:02:46,805 --> 00:02:48,908
 Tus Angels de Paraguay.
 
-28
-00:02:43,963 --> 00:02:47,743
+31
+00:02:50,008 --> 00:02:54,288
 En los cuentos de hadas, la magia siempre
 encuentra el camino hacia la princesa.
 
-29
-00:02:48,063 --> 00:02:54,393
+32
+00:02:54,608 --> 00:03:01,538
 Y en nuestra historia, cada vez que la distancia nos impida
 estar a tu lado, nuestras haditas volverán a despertar.
 
-30
-00:02:54,713 --> 00:02:59,450
+33
+00:03:01,858 --> 00:03:07,183
 Porque, incluso a miles de kilómetros, el
 amor siempre encontrará el camino hacia ti.
 
