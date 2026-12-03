@@ -277,9 +277,9 @@ def s06(t, dur):
 TRAIL = [('love', 120, 400, 0.0), ('joy', 760, 470, 1.3), ('hope', 120, 800, 2.1), ('health', 800, 720, 3.4)]
 def s07(t, dur):
     p = ease(t, 0, dur)
-    Mb = cam(lerp(800, 850, p), 450, lerp(1.06, 1.1, p))
-    Mf = cam(lerp(800, 770, p), lerp(450, 470, p) + 5 * math.sin(t * 1.5), lerp(1.06, 1.12, p))
-    F = layered(plate('img06'), 'img06', Mb, Mf)
+    # single-layer move: the img06 mask misses parts of the burgundy fairy, so no 2.5D split here
+    Mb = cam(lerp(800, 815, p), 450 + 4 * math.sin(t * 1.5), lerp(1.06, 1.12, p)); Mf = Mb
+    F = warp(img('img06'), Mb)
     X, Y = pt(Mb, 1520, 65); emerald_call(F, X, Y, t, -2.0, 0.8)
     for c, ex, ey, ph in TRAIL:
         X0, Y0 = pt(Mf, ex, ey)
