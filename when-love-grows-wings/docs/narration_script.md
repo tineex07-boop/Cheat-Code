@@ -65,36 +65,36 @@ ES: Hoy quisiéramos estar a tu lado, celebrando tu vida y dándote el abrazo m�
 `00:01:58` EN: But when distance keeps us apart, our little fairies awaken, carrying everything our hearts wish to give you.  
 ES: Pero cuando la distancia nos separa, nuestras haditas despiertan, llevando todo aquello que nuestros corazones desean entregarte.
 
-`00:02:05` EN: On your special day, we wish you good health, genuine happiness, peaceful days and countless dreams come true.  
+`00:02:06` EN: On your special day, we wish you good health, genuine happiness, peaceful days and countless dreams come true.  
 ES: En tu día especial, te deseamos mucha salud, felicidad sincera, días tranquilos e innumerables sueños cumplidos.
 
-`00:02:13` EN: Beyond every achievement and every spotlight, may you always feel loved, valued and free to be yourself.  
+`00:02:14` EN: Beyond every achievement and every spotlight, may you always feel loved, valued and free to be yourself.  
 ES: Más allá de cada logro y de cada reflector, que siempre te sientas amada, valorada y libre de ser tú misma.
 
-`00:02:20` EN: May life give you back all the happiness you have brought into ours.  
+`00:02:22` EN: May life give you back all the happiness you have brought into ours.  
 ES: Que la vida te devuelva toda la felicidad que has traído a la nuestra.
 
-`00:02:25` EN: And whenever we cannot be there, may our little fairies remind you that somewhere in Paraguay, there are hearts celebrating your existence.  
+`00:02:27` EN: And whenever we cannot be there, may our little fairies remind you that somewhere in Paraguay, there are hearts celebrating your existence.  
 ES: Y cada vez que no podamos estar ahí, que nuestras haditas te recuerden que, en algún lugar de Paraguay, hay corazones que celebran tu existencia.
 
-`00:02:34` EN: Happy birthday, our precious Becky.  
+`00:02:36` EN: Happy birthday, our precious Becky.  
 ES: Feliz cumpleaños, nuestra querida Becky.
 
-`00:02:36` EN: With all our love,  
+`00:02:39` EN: With all our love,  
 ES: Con todo nuestro amor,
 
-`00:02:38` EN: Your Angels from Paraguay.  
+`00:02:40` EN: Your Angels from Paraguay.  
 ES: Tus Angels de Paraguay.
 
 ## Closing reflection
 
-`00:02:41` (hug) EN: In fairy tales, magic always finds its way to the princess.  
+`00:02:43` (hug) EN: In fairy tales, magic always finds its way to the princess.  
 ES: En los cuentos de hadas, la magia siempre encuentra el camino hacia la princesa.
 
-`00:02:45` (farewell) EN: And in our story, whenever distance keeps us from being by your side, our little fairies will awaken again.  
+`00:02:48` (farewell) EN: And in our story, whenever distance keeps us from being by your side, our little fairies will awaken again.  
 ES: Y en nuestra historia, cada vez que la distancia nos impida estar a tu lado, nuestras haditas volverán a despertar.
 
-`00:02:51` (star) EN: Because even thousands of miles away, love will always find its way to you.  
+`00:02:54` (star) EN: Because even thousands of miles away, love will always find its way to you.  
 ES: Porque, incluso a miles de kilómetros, el amor siempre encontrará el camino hacia ti.
 
 ## Final card
