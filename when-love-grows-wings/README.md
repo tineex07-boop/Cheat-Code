@@ -5,8 +5,8 @@ The film is edited from the 15 delivered animated clips (scenes 01–09, 11–15
 
 ## Specs
 - 1920×1080, 16:9, 25 fps (the clips' original cadence), H.264 + AAC 48 kHz, −16 LUFS
-- About 3:05
-- English narration (Kokoro TTS, local and free), Spanish subtitles only (Inter SemiBold 54 px)
+- About 3:16 (WhatsApp version: 1280×720, ~37 MB)
+- English narration (ElevenLabs eleven_v4, voice Liora; earlier Kokoro takes kept in audio/voice_kokoro), Spanish subtitles only (Inter SemiBold 54 px)
 
 ## Watermark removal
 The "CapCut AI" mark sits at the same spot in every clip (x 12–124, y 11–39 at 1026×576). It is removed by a precise 16:9 crop (`crop=950:534:38:42`), followed by a Lanczos upscale to 1080p and a light unsharp. There are no patches, blurs or boxes.
