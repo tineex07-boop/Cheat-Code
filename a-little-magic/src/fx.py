@@ -387,3 +387,33 @@ def blit_add(F, rgbp, cx, cy, alpha=1.0):
     X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h)
     if X1 <= X0 or Y1 <= Y0: return
     F[Y0:Y1, X0:X1] += rgbp[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0] * alpha
+
+
+# ----------------------------------------------------------------- volumetric light & bokeh
+def rays(F, x, y, strength=0.5, col=(1.0, 0.85, 0.6), thr=0.7, length=0.5):
+    """God rays: radial blur of the bright areas, streaming from light source (x,y)."""
+    if strength <= 0: return F
+    s = 4; small = cv2.resize(F, (W // s, H // s), interpolation=cv2.INTER_AREA)
+    b = np.clip(small.mean(2) - thr, 0, None) / (1 - thr)
+    acc = np.zeros_like(b); cx, cy = x / s, y / s; n = 18
+    for k in range(n):
+        sc = 1 + length * k / n
+        M = np.float32([[sc, 0, cx * (1 - sc)], [0, sc, cy * (1 - sc)]])
+        acc += cv2.warpAffine(b, M, (W // s, H // s), flags=cv2.INTER_LINEAR) * (1 - k / n)
+    acc = cv2.GaussianBlur(acc / n, (0, 0), 2)
+    return F + cv2.resize(acc, (W, H))[..., None] * np.asarray(col, np.float32) * strength
+
+def bokeh(F, t, seed, n, cols, a=0.25, r=(25, 70), drift=(-8, -5)):
+    """Out-of-focus foreground light discs (depth)."""
+    if a <= 0: return
+    R = rng(seed)
+    for i in range(n):
+        rr = R.uniform(*r); x = (R.uniform(0, W) + drift[0] * t * (rr / 40)) % (W + 200) - 100
+        y = (R.uniform(0, H) + drift[1] * t * (rr / 40)) % (H + 200) - 100
+        col = cols[i % len(cols)]; b = a * (0.6 + 0.4 * math.sin(t * 0.8 + i))
+        k = _disc(int(rr)); _add(F, k, x, y, col, b)
+
+@functools.lru_cache(None)
+def _disc(r):
+    y, x = np.mgrid[-r:r + 1, -r:r + 1].astype(np.float32); d = np.sqrt(x * x + y * y) / r
+    return (np.clip((1 - d) * 6, 0, 1) * (0.55 + 0.45 * np.clip((d - 0.6) * 3, 0, 1))).astype(np.float32)

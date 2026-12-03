@@ -5,14 +5,14 @@ from script_data import LINES, LETTER, SPOKEN
 from kokoro_onnx import Kokoro
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 k=Kokoro(f"{ROOT}/tts/kokoro-v1.0.onnx", f"{ROOT}/tts/voices-v1.0.bin")
-VOICE="af_heart"
-items=[(i,en,0.88) for i,(en,es) in LINES.items()]+[(i,en,0.84) for i,en,es,fx in LETTER]
+VOICE=0.55*k.get_voice_style("af_bella")+0.30*k.get_voice_style("af_sky")+0.15*k.get_voice_style("af_heart")  # sweet, warm blend
+items=[(i,en,0.86) for i,(en,es) in LINES.items()]+[(i,en,0.83) for i,en,es,fx in LETTER]
 out={}
 for i,en,speed in items:
     text=SPOKEN.get(i,en)
     if text.isupper() is False and text.split(",")[0].isupper():  # LOVE, HEALTH... -> natural case
         w,rest=text.split(",",1); text=w.capitalize()+","+rest
-    a,sr=k.create(text,voice=VOICE,speed=speed,lang="en-us")
+    a,sr=k.create(text,voice=VOICE,speed=speed,lang="en-us",sentence_pause=0.5,clause_pause=0.18)
     a=np.asarray(a,np.float32)
     # trim silence, add 30 ms fades
     nz=np.where(np.abs(a)>0.01)[0]; a=a[max(nz[0]-240,0):nz[-1]+2400]

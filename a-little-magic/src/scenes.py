@@ -4,7 +4,7 @@ import json, math, functools, os, sys
 import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(__file__))
 from fx import *
-from fx import _add, _gk, tglow
+from fx import _add, _gk, tglow, rays, bokeh
 from script_data import LINES, LETTER, TITLE_EN, TITLE_ES, FINAL_TEXTS, FANDOM
 
 T = json.load(open(f"{ROOT}/render/timeline.json"))
@@ -122,6 +122,7 @@ def s01(t, dur):
         blit(F, rgbp, al, cx, cy, a)
         r2, a2, _ = text_rgba(((TITLE_ES, ('italic', 46, 500), IVORY, 54, 0),), 1600, shadow=0.9)
         blit(F, r2, a2, cx, cy + 100, a * ease(t, 8.0, 9.2))
+    X_, Y_ = pt(Mb, 960, 505); F = rays(F, X_, Y_, 0.5 * ease(t, 6.5, 10), (1, 0.75, 0.5), 0.7, 0.45)
     return F
 
 def s02(t, dur):
@@ -137,6 +138,7 @@ def s02(t, dur):
     F = petals(F, t, 22, 26, hexcol('#ff9ec0'), speed=0.9)
     F = petals(F, t + 7, 23, 8, COL['love'], speed=1.1, size=0.8, a=0.9)
     bigword(F, t, "Love", "AMOR", 1430, 260, COL['love'], 0.5, dur - 0.6, dim_from=lc('s02', 's02'))
+    X_, Y_ = pt(Mb, 1500, 60); F = rays(F, X_, Y_, 0.35, (1, 0.85, 0.7), 0.72, 0.55); bokeh(F, t, 24, 9, [COL['love2'], COL['gold']], 0.10)
     return F
 
 @functools.lru_cache(None)
@@ -170,6 +172,7 @@ def s03(t, dur):
     x0, y0 = pt(Mf, 700, 450); x1, y1 = pt(Mf, 1600, 900)
     motes(F, t, 31, 26, COL['health2'], (x0, y0, x1, y1), r=(1, 2.5), kind='spark', a=0.7)
     bigword(F, t, "Health", "SALUD", 1470, 210, COL['health'], 0.6, dur - 0.6, dim_from=lc('s03', 's03'))
+    X_, Y_ = pt(Mb, 1095, 380); F = rays(F, X_, Y_, 0.45, (1, 0.7, 0.45), 0.7, 0.5); bokeh(F, t, 34, 7, [COL['health2'], COL['warm']], 0.08)
     return F
 
 @functools.lru_cache(None)
@@ -206,6 +209,7 @@ def s04(t, dur):
     X, Y = pt(Mf, hx, hy)
     orb(F, X, Y, 14, COL['hope'], COL['hope2'], ease(t, 8.2, 9.6), 1 + 0.1 * math.sin(t * 2.5))
     bigword(F, t, "Hope", "ESPERANZA", 1540, 600, COL['hope'], 1.4, dur - 0.6, dim_from=lc('s04', 's04'))
+    bokeh(F, t, 44, 9, [COL['hope'], COL['hope2']], 0.10 * ease(t, 3, 7))
     return F
 
 def s05(t, dur):
@@ -225,6 +229,7 @@ def s05(t, dur):
     orb(F, hx, hy, 14, COL['joy'], COL['joy2'], ease(t, 7.6, 8.4), 1 + 0.1 * math.sin(t * 2.2))
     motes(F, t, 51, 30, COL['joy2'], (0, 0, W, H), r=(1, 3), drift=(-30, 10), kind='spark', a=0.6)
     bigword(F, t, "Happiness", "FELICIDAD", 1480, 560, COL['joy'], 0.6, dur - 0.6, dim_from=lc('s05', 's05'))
+    X_, Y_ = pt(Mb, 1450, 130); F = rays(F, X_, Y_, 0.25, (1, 0.9, 0.6), 0.75, 0.4); bokeh(F, t, 54, 8, [COL['joy'], COL['hope2']], 0.09, drift=(-40, 4))
     return F
 
 FACES = [('img02', 720, 190, 'love'), ('img03', 690, 225, 'health'), ('img04', 795, 245, 'hope'), ('img05', 760, 150, 'joy')]
@@ -257,8 +262,8 @@ def s06(t, dur):
     k = min(3, int((t - 4.9) / 1.45)); tl = t - 4.9 - k * 1.45
     def face(i, tt):
         n, fx_, fy_, c = FACES[i]
-        M = cam(fx_ + 10 * tt, fy_ + 40 + 4 * tt, 2.0 + 0.04 * tt)
-        G = warp(img(n), M)
+        M = cam(fx_ + 10 * tt, fy_ + 60 + 4 * tt, 1.7 + 0.04 * tt)
+        G = sharpen(warp(img(n), M), 0.35)
         G = G * 0.78 + COL['emerald'] * 0.10 + G * COL['emerald'] * 0.25 * (0.5 + 0.5 * math.sin(tt * 6))
         orb(G, 1650, 860, 16, COL[c], COL[c + '2'], 0.6 + 0.4 * ease(tt, 0.2, 1.2), 1.2)
         glow(G, 1500, 80, 260, COL['emerald'], 0.35 * (0.5 + 0.5 * math.sin(tt * 4)))
@@ -297,6 +302,7 @@ def s08(t, dur):
     X, Y = pt(M, 800, 745)
     g = ease(t, dur - 4.8, dur - 0.5)
     glow(F, X, Y, 240 * scale_of(M) / 1.2, COL['gold'], 0.45 * g); sparkle(F, X, Y, 60, COL['joy2'], 0.6 * g)
+    F = rays(F, X, Y, 0.6 * g, (1, 0.8, 0.45), 0.72, 0.5); bokeh(F, t, 84, 10, [COL['gold'], COL['hope']], 0.10)
     return F
 
 ORBS = [('love', 600, 658), ('health', 757, 605), ('hope', 900, 612), ('joy', 1010, 658)]
@@ -395,6 +401,7 @@ def s10(t, dur):
     cl = math.exp(-((t - 8.6) ** 2) / 0.25)
     glow(F, CX, CY, 500, COL['gold'], 0.35 * cl)
     motes(F, t, 101, 40, COL['joy2'], r=(1, 3), drift=(0, -20), kind='spark', a=0.5 * ease(t, 8.4, 9.5))
+    F = rays(F, CX, CY, 0.25 + 0.6 * cl, (1, 0.85, 0.55), 0.7, 0.55)
     return F
 
 @functools.lru_cache(None)
@@ -439,6 +446,7 @@ def s12(t, dur):
         for k in range(10): glow(F, x + k * 9, y, 2.5, COL['joy2'], 0.35 * (1 - k / 10))
     X, Y = pt(Mf, 800, 410); sparkle(F, X, Y, 90, COL['emerald2'], 0.35 + 0.2 * math.sin(t * 3))
     motes(F, t, 121, 40, COL['joy2'], r=(1, 3), drift=(-120, 0), kind='spark', a=0.7)
+    X_, Y_ = pt(Mb, 800, 640); F = rays(F, X_, Y_, 0.4, (1, 0.75, 0.55), 0.72, 0.5)
     return F
 
 @functools.lru_cache(None)
@@ -462,6 +470,7 @@ def s13(t, dur):
         if -50 < y < H + 50: lantern(F, x0 + 15 * math.sin(t * 0.7 + i), y, sc, 0.9)
     if t > dur - 2.6:
         u = ease(t, dur - 2.6, dur + TR); lantern(F, lerp(1500, 260, u), lerp(700, 300, u), 1.3, 1.0)
+    X_, Y_ = pt(Mb, 1270, 330); F = rays(F, X_, Y_, 0.3, (1, 0.75, 0.5), 0.72, 0.45); bokeh(F, t, 134, 8, [COL['warm'], COL['hope']], 0.10)
     return F
 
 def s14_cam(t, dur): p = ease(t, 0, dur); return lerp(800, 730, p), lerp(450, 410, p), lerp(1.0, 1.12, p)
@@ -479,6 +488,7 @@ def s14(t, dur):
     X0, Y0 = pt(Mb, 1430, 240); X1, Y1 = pt(Mb, 1010, 330)
     streak(F, X0, Y0, X1, Y1, ramp(t, 5.6, 7.0), (1, 0.97, 0.9), 1.0, 0.35, 3)
     motes(F, t, 141, 26, COL['gold'], r=(1, 2.2), drift=(4, -8), a=0.4)
+    bokeh(F, t, 144, 7, [COL['warm'], COL['gold']], 0.07)
     return F
 
 # fairy sprites cut from the flying illustration (img06)
@@ -508,22 +518,35 @@ def draw_fairy(F, c, x, y, h, t, a=1.0, i=0):
 S15_CAM = (520, 322, 2.0)
 def sharpen(F, k=0.45): return F + k * (F - cv2.GaussianBlur(F, (0, 0), 1.6))
 
+def fairy_light(F, c, x, y, t, a=1.0, i=0, size=1.0):
+    """A fairy as a living light: glowing core, flapping wing glints and a sparkle trail."""
+    if a <= 0: return
+    flap = abs(math.sin(t * 9 + i * 1.3))
+    tglow(F, x, y, 64 * size, COL[c], 0.35 * a); tglow(F, x, y, 24 * size, COL[c], 0.75 * a)
+    glow(F, x, y, 6 * size, COL[c + '2'], 0.8 * a); sparkle(F, x, y, 34 * size, COL[c] * 0.6 + COL[c + '2'] * 0.4, 0.55 * a * (0.75 + 0.25 * flap))
+    for sgn in (-1, 1):
+        for k in range(5):
+            wx = x + sgn * (8 + k * 5) * size * (0.4 + 0.6 * flap); wy = y - (6 + k * 4) * size
+            tglow(F, wx, wy, (6 - 0.7 * k) * size, COL[c + '2'] * 0.7 + COL[c] * 0.3, 0.6 * a * (1 - k / 5))
+    for k in range(1, 14):
+        tt = t - k * 0.05
+        glow(F, x + 18 * k * size * math.cos(tt * 2 + i), y + 10 * k * size * 0.4 + 6 * math.sin(tt * 5 + i), 3 * size, COL[c], 0.35 * a * (1 - k / 14))
+
 def fairies_group(F, t, P, h, a, t_in=None):
     for i, c in enumerate(['love', 'health', 'hope', 'joy']):
         x, y = P[i]; bob = 8 * math.sin(t * 2 + i * 1.6)
-        draw_fairy(F, c, x, y + bob, h, t, a, i)
+        fairy_light(F, c, x, y + bob, t, a, i, 2.0 * max(0.8, h / 120))
 
 def s15(t, dur):
     p = ease(t, 0, dur); cx, cy, z = S15_CAM
     M = cam(cx + 10 * p, cy - 4 * p, z + 0.05 * p); F = sharpen(warp(img('img14'), M))
     candles(F, M, bright_points('img14', (0, 250, 300, 520), 0.9, 3, 40), t)
-    hover = [(640, 250), (380, 420), (620, 640), (330, 170)]
+    hover = [(560, 330), (300, 470), (560, 640), (280, 230)]
     P = []
     for i in range(4):
         u = ease(t, 0.8 + i * 0.35, 4.2 + i * 0.35)
-        sx, sy = W + 120, 120 + i * 70
-        P.append((lerp(sx, hover[i][0], u), lerp(sy, hover[i][1], u) - 140 * math.sin(u * math.pi)))
-        if u < 0.25: glow(F, P[-1][0], P[-1][1], 30, COL[FAIRY[i]], 1.0)
+        sx, sy = W + 120, 760 + i * 60
+        P.append((lerp(sx, hover[i][0], u), lerp(sy, hover[i][1], u) + 120 * math.sin(u * math.pi)))
     fairies_group(F, t, P, 120, ease(t, 1.2, 2.6))
     motes(F, t, 151, 30, COL['joy2'], (900, 0, W, H), r=(1, 2.5), kind='spark', a=0.6)
     return F
@@ -536,17 +559,18 @@ def s16(t, dur):
     if z > 1.6: F = sharpen(F, 0.3)
     candles(F, M, bright_points('img14', (0, 250, 300, 520), 0.9, 3, 40), t)
     EX, EY = pt(M, 1050, 560)
-    hover0 = [(640, 250), (380, 420), (620, 640), (330, 170)]
+    hover0 = [(560, 330), (300, 470), (560, 640), (280, 230)]
     tgt = [(EX - 220 * s, EY - 170 * s), (EX + 230 * s, EY - 150 * s), (EX - 260 * s, EY + 60 * s), (EX + 260 * s, EY + 70 * s)]
     P = []
     for i in range(4):
         u = ease(t, 0.3 + 0.15 * i, 3.8); out = ease(t, 6.0, 8.5)
-        x, y = lerp(hover0[i][0], tgt[i][0], u), lerp(hover0[i][1], tgt[i][1], u) + 30 * s * math.sin(ease(t, 3.0, 4.6) * math.pi)
-        P.append((lerp(x, x + (1 if i % 2 else -1) * 700, out), lerp(y, y - 500, out)))
-    fairies_group(F, t, P, 120 * max(0.8, s), 1 - ease(t, 7.0, 8.5))
+        x, y = lerp(hover0[i][0], tgt[i][0], u), lerp(hover0[i][1], tgt[i][1], u) + 160 * math.sin(u * math.pi) + 30 * s * math.sin(ease(t, 3.0, 4.6) * math.pi)
+        P.append((lerp(x, x + 900, out), lerp(y, y - 250 + 60 * i, out)))
+    fairies_group(F, t, P, 120, 1 - ease(t, 7.0, 8.5))
     glow(F, EX, EY, 260 * s, COL['emerald'], 0.25 + 0.1 * math.sin(t * 2)); glow(F, EX, EY, 140 * s, COL['gold'], 0.2)
     SX, SY = pt(M, 1052, 545); sparkle(F, SX, SY, 180 * s, COL['joy2'], math.exp(-((t - 4.6) ** 2) / 0.05))
     motes(F, t, 161, 30, COL['joy2'], r=(1, 2.5), drift=(0, -15), kind='spark', a=0.6)
+    bokeh(F, t, 164, 7, [COL['warm'], COL['emerald']], 0.07)
     return F
 
 def s17(t, dur):
@@ -558,6 +582,7 @@ def s17(t, dur):
     X2, Y2 = pt(M, 620, 260); glow(F, X2, Y2, 200 * s, COL['warm'], 0.16)
     candles(F, M, bright_points('img15', (0, 300, 300, 480), 0.9, 3, 40) + bright_points('img15', (1480, 600, 1600, 760), 0.9, 1), t)
     motes(F, t, 171, 34, COL['gold'], r=(1, 2.5), drift=(3, -10), kind='spark', a=0.6)
+    bokeh(F, t, 174, 7, [COL['warm'], COL['gold']], 0.08)
     F = over(F, np.ones_like(F) * hexcol('#fff1d6'), 0.0 + 0.85 * ease(t, dur - 1.6, dur + TR))
     return F
 
@@ -688,13 +713,13 @@ def s19(t, dur):
     FX, FY = pt(Mf, 640, 300)
     WX, WY = pt(Mb, 1330, 300)
     for i, c in enumerate(FAIRY):
-        ang = t * 1.1 + i * math.pi / 2; a = ease(t, 0.8 + 0.3 * i, 2.2 + 0.3 * i)
-        ox, oy = FX + math.cos(ang) * 330, FY + math.sin(ang) * 140
+        a = ease(t, 0.8 + 0.3 * i, 2.2 + 0.3 * i)
+        ox = FX + 520 + 70 * (i % 2) + 25 * math.sin(t * 1.3 + i); oy = FY + 60 + i * 95 + 18 * math.cos(t * 1.7 + i)
         u = ease(t, 5.6 + 0.2 * i, 8.4 + 0.2 * i)
         tx, ty = WX + (i - 1.5) * 90 * u, WY - 40 * u
         x, y = lerp(ox, tx, u), lerp(oy, ty, u) - 90 * math.sin(u * math.pi)
         disperse = ease(t, 8.6, 10.5)
-        orb(F, x, y, 13, COL[c], COL[c + '2'], a * (1 - disperse)); sparkle(F, x, y, 36, COL[c + '2'], 0.6 * a * (1 - disperse))
+        fairy_light(F, c, x, y, t, a * (1 - disperse), i, 2.3)
         if disperse > 0:
             R = rng(190 + i)
             for k in range(8):
@@ -706,6 +731,7 @@ def s19(t, dur):
         a = ease(t, 8.4 + R.uniform(0, 3.0), 9.2 + R.uniform(0, 3.0))
         glow(F, X, Y, R.uniform(2, 5), COL['warm'], a * (0.7 + 0.3 * math.sin(t * 3 + k)))
     motes(F, t, 191, 24, COL['gold'], r=(1, 2.2), drift=(3, -8), a=0.4)
+    bokeh(F, t, 194, 8, [COL['warm'], COL['gold']], 0.08)
     return F
 
 @functools.lru_cache(None)
@@ -774,6 +800,7 @@ def s20(t, dur):
         sparkle(F, cx, 330, 90 + 30 * math.sin(t * 2), COL['emerald2'], a * 0.8); orb(F, cx, 330, 10, COL['emerald'], COL['emerald2'], a)
         sparkle(F, cx, 330, 420, COL['emerald2'], math.exp(-((t - 31.0) ** 2) / 0.08))
     motes(F, t, 201, 40, COL['joy2'], r=(1, 2.5), drift=(0, -12), kind='spark', a=0.5)
+    F = rays(F, cx, cy + 40, 0.5 * g, (0.6, 1, 0.8), 0.6, 0.4)
     F *= 1 - ease(t, 31.8, 34.6)
     return F
 
