@@ -1,4 +1,5 @@
 render/*.mp4
+!render/*.srt
 render/*.wav
 render/*.log
 __pycache__/
