@@ -1,0 +1,4 @@
+render/*.mp4
+render/*.wav
+render/*.log
+__pycache__/
